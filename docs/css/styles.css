@@ -1,0 +1,40 @@
+#rsvp-section {
+    max-width: 500px;
+    margin: 0 auto;
+    padding: 2rem;
+}
+
+#rsvp-section input {
+    display: block;
+    width: 100%;
+    box-sizing: border-box;
+    padding: 12px;
+    margin: 10px 0;
+}
+
+#name-suggestions button {
+    display: block;
+    width: 100%;
+    padding: 12px;
+    text-align: left;
+    background: white;
+    border: 1px solid #ddd;
+    cursor: pointer;
+}
+
+#name-suggestions button:hover {
+    background: #f5f0ee;
+}
+
+#code-error {
+    color: #b42318;
+}
+
+.hint {
+    font-size: 0.85rem;
+    color: #666;
+}
+
+[hidden] {
+    display: none !important;
+}
