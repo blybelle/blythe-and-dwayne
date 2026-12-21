@@ -46,12 +46,12 @@ export default {
 
 
         // 1. Lightweight list (client filters as user types)
-        if (url.pathname === "/api/guests-lookup" && request.method === "GET") {
+        if (url.pathname === "/api/fetch-names" && request.method === "GET") {
             try {
                 const { results } = await env.DB
-                    .prepare("SELECT first_name || ' ' || last_name as name, household_id FROM guests ORDER BY first_name || ' ' || last_name")
-                    .all();
-                return Response.json({guests: results}, {headers});
+                    .prepare("SELECT DISTINCT last_name FROM guests WHERE last_name LIKE '?%' ORDER BY last_name")
+                    .bind(search_name).all();
+                return Response.json({names: results}, {headers});
 
             } catch (error) {
                 console.error("Database error:", error.message);
@@ -61,22 +61,29 @@ export default {
 
 
         // 2. Full group details after clicking a name
-        if (url.pathname === "/api/group" && request.method === "GET") {
-            const groupId = url.searchParams.get("groupId");
+        if (url.pathname === "/api/rsvp-group_details" && request.method === "GET") {
+            const lastName = url.searchParams.get("lastName");
+            const code = url.searchParams.get("code");
+
             if (!groupId) {
                 return Response.json({ error: "groupId required" }, { status: 400, headers });
             }
-            const { results } = await env.DB
+            
+            try {
+                const { results } = await env.DB
                 .prepare(
-                    `SELECT g.guest_id, g.first_name, g.last_name, e.event, r.response, g.dietary
-                     FROM guests g inner join rsvps r on g.guest_id = r.guest_id inner join events e on e.event_id = r.event_id
-                     WHERE g.household_id = ?1
-                     ORDER BY g.guest_id`
-                )
-                .bind(groupId)
-                .all();
-            return Response.json({ members: results }, { headers });
+                    `SELECT g.guest_id, g.first_name || ' ' || g.last_name as name, g.dietary, g.table_number, r.event_id, r.response
+                     FROM household h INNER JOIN guests g ON h.household_id = g.household_id LEFT OUTER JOIN rsvps r on g.guest_id = r.guest_id
+                     WHERE lower(g.last_name) = '?1' and h.rsvp_code = '?2'`
+                ).bind(lastName, code).all();
+                return Response.json({ guests: results }, { headers });
+            } catch (error) {
+                console.error("Database error:", error.message);
+                return Response.json({error: "Database query failed"}, {status: 500, headers});
+            }
+            
         }
+
 
         // // 3. Save RSVP selections + dietary/allergens for selected guests
         // if (url.pathname === "/api/rsvp" && request.method === "POST") {
