@@ -47,10 +47,11 @@ export default {
 
         // 1. Lightweight list (client filters as user types)
         if (url.pathname === "/api/fetch-names" && request.method === "GET") {
+            const char = url.searchParams.get("char");
             try {
                 const { results } = await env.DB
-                    .prepare("SELECT DISTINCT last_name FROM guests WHERE last_name LIKE '?%' ORDER BY last_name")
-                    .bind(search_name).all();
+                    .prepare("SELECT DISTINCT last_name FROM guests WHERE lower(last_name) LIKE ? ORDER BY last_name LIMIT 3")
+                    .bind(`${char}%`).all();
                 return Response.json({names: results}, {headers});
 
             } catch (error) {
@@ -65,8 +66,8 @@ export default {
             const lastName = url.searchParams.get("lastName");
             const code = url.searchParams.get("code");
 
-            if (!groupId) {
-                return Response.json({ error: "groupId required" }, { status: 400, headers });
+            if (!code || !code.trim()) {
+                return Response.json({ error: "RSVP code required" }, { status: 400, headers });
             }
             
             try {
@@ -74,7 +75,7 @@ export default {
                 .prepare(
                     `SELECT g.guest_id, g.first_name || ' ' || g.last_name as name, g.dietary, g.table_number, r.event_id, r.response
                      FROM household h INNER JOIN guests g ON h.household_id = g.household_id LEFT OUTER JOIN rsvps r on g.guest_id = r.guest_id
-                     WHERE lower(g.last_name) = '?1' and h.rsvp_code = '?2'`
+                     WHERE g.last_name = ?1 and h.rsvp_code = ?2`
                 ).bind(lastName, code).all();
                 return Response.json({ guests: results }, { headers });
             } catch (error) {
