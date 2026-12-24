@@ -65,28 +65,6 @@
         let verifying = false;
 
 
-        // Only search when valid
-        async function verifyInvitation() {
-            const code = codeInput.value.trim().toUpperCase();
-
-            codeError.textContent = "";
-
-            if (!selectedLastName) {
-                searchMessage.textContent =
-                    "Please select your surname from the suggestions.";
-                return;
-            }
-
-            if (!/^[A-Z]{5}$/.test(code)) {
-                codeError.textContent =
-                    "Please enter your 5-letter invitation code.";
-                return;
-            }
-
-            // Continue with your existing Worker API request.
-        }
-
-
         // fetch on load for instant client-side filtering
         async function fetchNames(value, version) {
             const controller = new AbortController();
@@ -120,6 +98,30 @@
         }
 
 
+        function selectName(lastName) {
+
+            // Store the selected surname
+            selectedLastName = lastName;
+
+            // Populate the textbox
+            surnameInput.value = lastName;
+
+            // Clear suggestions and messages
+            suggestions.replaceChildren();
+            searchMessage.textContent = "";
+
+            // Cancel pending searches
+            clearTimeout(debounceTimer);
+            searchController?.abort();
+            searchVersion++;
+
+            // Display invitation code section
+            selectedNameElement.textContent = lastName;
+            codeSection.hidden = false;
+
+        }
+
+        
         // Display matching surnames
         function displaySuggestions(names) {
             suggestions.replaceChildren();
@@ -163,6 +165,13 @@
             searchController?.abort();
             searchVersion++;
 
+            // Reset previous selection
+            selectedLastName = null;
+            codeSection.hidden = true;
+            codeInput.value = "";
+            codeError.textContent = "";
+
+
             const version = searchVersion;
             const value = surnameInput.value.trim();
 
@@ -175,88 +184,90 @@
 
             debounceTimer = setTimeout(() => {
                 fetchNames(value, version);
-            }, 300);
+            }, 500);
 
         });
 
 
         verifyButton.addEventListener("click", verifyInvitation);
 
-codeInput.addEventListener("keydown", event => {
-    if (event.key === "Enter") {
-        verifyInvitation();
-    }
-});
 
-async function verifyInvitation() {
-
-    if (verifying) return;
-
-    const code = codeInput.value.trim().toUpperCase();
-
-    codeError.textContent = "";
-
-    if (!code) {
-        codeError.textContent =
-            "Please enter your invitation code.";
-        return;
-    }
-
-    if (!selectedLastName) {
-        codeError.textContent =
-            "Please select your surname first.";
-        return;
-    }
-
-    verifying = true;
-    verifyButton.disabled = true;
-    verifyButton.textContent = "Checking...";
-
-    try {
-
-        const params = new URLSearchParams({
-            lastName: selectedLastName,
-            code: code
+        codeInput.addEventListener("keydown", event => {
+            if (event.key === "Enter") {
+                verifyInvitation();
+            }
         });
 
-        const response = await fetch(
-            `${API_BASE}/api/rsvp-group-details?${params}`
-        );
 
-        const data = await response.json();
+        async function verifyInvitation() {
 
-        if (!response.ok) {
-            throw new Error(
-                data.error || "Unable to verify invitation"
-            );
+            if (verifying) return;
+
+            const code = codeInput.value.trim().toUpperCase();
+
+            codeError.textContent = "";
+
+            if (!selectedLastName) {
+                codeError.textContent =
+                    "Please select your surname first.";
+                return;
+            }
+            
+            if (!/^[A-Z]{5}$/.test(code)) {
+                codeError.textContent =
+                    "Please enter your 5-letter invitation code.";
+                return;
+            }
+
+            verifying = true;
+            verifyButton.disabled = true;
+            verifyButton.textContent = "Checking...";
+
+            try {
+
+                const params = new URLSearchParams({
+                    lastName: selectedLastName,
+                    code: code
+                });
+
+                const response = await fetch(
+                    `${API_BASE}/api/rsvp-group-details?${params}`
+                );
+
+                const data = await response.json();
+
+                if (!response.ok) {
+                    throw new Error(
+                        data.error || "Unable to verify invitation"
+                    );
+                }
+
+                if (!Array.isArray(data.guests) || data.guests.length === 0) {
+
+                    codeError.textContent =
+                        "We couldn't find an invitation matching those details. Please check your code and try again.";
+
+                    return;
+                }
+
+                displayRSVP(data.guests);
+
+            } catch (error) {
+
+                codeError.textContent =
+                    "We couldn't verify your invitation right now. Please try again.";
+
+                console.error("Verification error:", error);
+
+            } finally {
+
+                verifying = false;
+                verifyButton.disabled = false;
+                verifyButton.textContent = "Continue";
+
+            }
+
         }
-
-        if (!Array.isArray(data.guests) || data.guests.length === 0) {
-
-            codeError.textContent =
-                "We couldn't find an invitation matching those details. Please check your code and try again.";
-
-            return;
-        }
-
-        displayRSVP(data.guests);
-
-    } catch (error) {
-
-        codeError.textContent =
-            "We couldn't verify your invitation right now. Please try again.";
-
-        console.error("Verification error:", error);
-
-    } finally {
-
-        verifying = false;
-        verifyButton.disabled = false;
-        verifyButton.textContent = "Continue";
-
-    }
-
-}
 
     </script>
 </body>
