@@ -5,6 +5,16 @@
     <link rel="stylesheet" href="../css/styles.css">
     
     <title>RSVP</title>
+    <style>
+        #invitation-code {
+            text-transform: uppercase;
+        }
+
+        #invitation-code::placeholder {
+            text-transform: none;
+        }
+
+    </style>
 </head>
 <body>
     <section id="rsvp-section">
@@ -15,17 +25,18 @@
         <div id="name-search-section">
             <input type="text" id="surname" placeholder="Start typing your surname..." autocomplete="family-name">
 
-            <div id="name-suggestions"></div>
+            <div id="name-suggestions" aria-live="polite"></div>
             <p id="search-message" role="status"></p>
 
-            <input type="text" id="invitation-code" placeholder="Enter your invitation code" autocomplete="off" maxlength="5" style="text-transform: uppercase;" oninput="this.value = this.value.toUpperCase()"> <!-- This should be only in CAPS and submitted in all CAPS  -->
-            <p class="hint">You'll find your code on the back of your invitation.</p>
+            <label for="invitation-code">Invitation code</label>
+            <input type="text" id="invitation-code" placeholder="Enter your invitation code" autocomplete="off" autocapitalize="characters" inputmode="text" maxlength="5" pattern="[A-Z]{5}">
+            <p class="hint"> You'll find your code on the back of your invitation.</p>
             <p id="code-error" role="alert"></p>
 
             <button type="button" id="verify-code">Continue</button>
         </div>
 
-        <!-- STEP 3: RSVP DETAILS -->
+        <!-- STEP 2: RSVP DETAILS -->
         <div id="rsvp-details" hidden>
             <h3>Your Invitation</h3>
             <div id="guest-list"></div>
@@ -34,120 +45,223 @@
     </section>
 
     <script>
-        const API = "https://wedding-rsvp-api.blyshobel.workers.dev"; // swap to https://wedding-rsvp-api.blyshobel.workers.dev
-        let allGuests = [];
-        let currentMembers = [];
+        const API_BASE = "https://wedding-rsvp-api.blyshobel.workers.dev";
 
-        const nameInput = document.getElementById("name-input");
-        const matchesEl = document.getElementById("matches");
-        const stepLookup = document.getElementById("step-lookup");
-        const stepRsvp = document.getElementById("step-rsvp");
-        const rowsEl = document.getElementById("guest-rows");
-        const dietaryEl = document.getElementById("dietary-fields");
-        const statusEl = document.getElementById("status");
+        const surnameInput = document.getElementById("surname");
+        const suggestions = document.getElementById("name-suggestions");
+        const searchMessage = document.getElementById("search-message");
 
-        // 1 fetch on load for instant client-side filtering
-        fetch(`${API}/api/guests-lookup`)
-            .then((r) => r.json())
-            .then((d) => { allGuests = d.guests || []; });
+        const codeSection = document.getElementById("code-section");
+        const codeInput = document.getElementById("invitation-code");
+        const codeError = document.getElementById("code-error");
 
-        nameInput.addEventListener("input", () => {
-            const q = nameInput.value.trim().toLowerCase();
-            matchesEl.innerHTML = "";
-            if (!q) return;
+        const selectedNameElement = document.getElementById("selected-name");
+        const verifyButton = document.getElementById("verify-code");
+        const changeNameButton = document.getElementById("change-name");
 
-            allGuests
-                .filter((g) => `${g.first_name} ${g.last_name}`.toLowerCase().includes(q))
-                .slice(0, 10)
-                .forEach((g) => {
-                    const li = document.createElement("li");
-                    const btn = document.createElement("button");
-                    btn.type = "button";
-                    btn.textContent = `${g.first_name} ${g.last_name}`;
-                    btn.onclick = () => loadGroup(g.group_id);
-                    li.appendChild(btn);
-                    matchesEl.appendChild(li);
+        const rsvpDetails = document.getElementById("rsvp-details");
+        const guestList = document.getElementById("guest-list");
+
+        let selectedLastName = null;
+        let debounceTimer;
+        let searchController;
+        let searchVersion = 0;
+        let verifying = false;
+
+
+        // Only search when valid
+        async function verifyInvitation() {
+            const code = codeInput.value.trim().toUpperCase();
+
+            codeError.textContent = "";
+
+            if (!selectedLastName) {
+                searchMessage.textContent =
+                    "Please select your surname from the suggestions.";
+                return;
+            }
+
+            if (!/^[A-Z]{5}$/.test(code)) {
+                codeError.textContent =
+                    "Please enter your 5-letter invitation code.";
+                return;
+            }
+
+            // Continue with your existing Worker API request.
+        }
+
+
+        // fetch on load for instant client-side filtering
+        async function fetchNames(value, version) {
+            const controller = new AbortController();
+            searchController = controller;
+
+            try {
+                const response = await fetch(
+                    `${API_BASE}/api/fetch-names?char=${encodeURIComponent(value)}`,
+                    { signal: controller.signal }
+                );
+
+                if (!response.ok) {
+                    throw new Error("Unable to search names");
+                }
+
+                const data = await response.json();
+
+                // Ignore results from an outdated search
+                if (version !== searchVersion) return;
+
+                displaySuggestions(data.names ?? []);
+
+            } catch (error) {
+                if (error.name === "AbortError") return;
+                if (version !== searchVersion) return;
+
+                searchMessage.textContent = "We couldn't search right now. Please try again.";
+
+            }
+
+        }
+
+
+        // Display matching surnames
+        function displaySuggestions(names) {
+            suggestions.replaceChildren();
+
+            if (names.length === 0) {
+                searchMessage.textContent = "No matching surnames found.";
+                return;
+            }
+
+            names.forEach(person => {
+                const button = document.createElement("button");
+
+                button.type = "button";
+                button.textContent = person.last_name;
+
+                button.addEventListener("click", () => {
+                    selectName(person.last_name);
                 });
+
+                suggestions.appendChild(button);
+
+            });
+        }
+
+
+
+        // Auto capitalise while typing
+        codeInput.addEventListener("input", () => {
+            codeInput.value = codeInput.value
+                .toUpperCase()
+                .replace(/[^A-Z]/g, "")
+                .slice(0, 5);
         });
 
-        async function loadGroup(groupId) {
-            const res = await fetch(`${API}/api/group?groupId=${encodeURIComponent(groupId)}`);
-            const data = await res.json();
-            currentMembers = data.members || [];
 
-            renderGroupForm();
-            stepLookup.hidden = true;
-            stepRsvp.hidden = false;
+
+        // Search surnames on type
+        surnameInput.addEventListener("input", () => {
+            clearTimeout(debounceTimer);
+
+            searchController?.abort();
+            searchVersion++;
+
+            const version = searchVersion;
+            const value = surnameInput.value.trim();
+
+            suggestions.replaceChildren();
+            searchMessage.textContent = "";
+
+            if (value.length < 3) {
+                return;
+            }
+
+            debounceTimer = setTimeout(() => {
+                fetchNames(value, version);
+            }, 300);
+
+        });
+
+
+        verifyButton.addEventListener("click", verifyInvitation);
+
+codeInput.addEventListener("keydown", event => {
+    if (event.key === "Enter") {
+        verifyInvitation();
+    }
+});
+
+async function verifyInvitation() {
+
+    if (verifying) return;
+
+    const code = codeInput.value.trim().toUpperCase();
+
+    codeError.textContent = "";
+
+    if (!code) {
+        codeError.textContent =
+            "Please enter your invitation code.";
+        return;
+    }
+
+    if (!selectedLastName) {
+        codeError.textContent =
+            "Please select your surname first.";
+        return;
+    }
+
+    verifying = true;
+    verifyButton.disabled = true;
+    verifyButton.textContent = "Checking...";
+
+    try {
+
+        const params = new URLSearchParams({
+            lastName: selectedLastName,
+            code: code
+        });
+
+        const response = await fetch(
+            `${API_BASE}/api/rsvp-group-details?${params}`
+        );
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            throw new Error(
+                data.error || "Unable to verify invitation"
+            );
         }
 
-        function renderGroupForm() {
-            rowsEl.innerHTML = "";
-            currentMembers.forEach((m) => {
-                const tr = document.createElement("tr");
-                tr.dataset.guestId = m.guest_id;
-                tr.innerHTML = `
-                    <td>${m.first_name} ${m.last_name}</td>
-                    <td><input type="checkbox" class="ev" data-ev="roce" ${m.attending_roce ? "checked" : ""}></td>
-                    <td><input type="checkbox" class="ev" data-ev="nuptial" ${m.attending_nuptial ? "checked" : ""}></td>
-                    <td><input type="checkbox" class="ev" data-ev="reception" ${m.attending_reception ? "checked" : ""}></td>
-                `;
-                rowsEl.appendChild(tr);
-            });
-            rowsEl.onchange = renderDietaryInputs;
-            renderDietaryInputs();
+        if (!Array.isArray(data.guests) || data.guests.length === 0) {
+
+            codeError.textContent =
+                "We couldn't find an invitation matching those details. Please check your code and try again.";
+
+            return;
         }
 
-        function renderDietaryInputs() {
-            dietaryEl.innerHTML = "";
-            [...rowsEl.querySelectorAll("tr")].forEach((tr) => {
-                const id = Number(tr.dataset.guestId);
-                const member = currentMembers.find((m) => m.guest_id === id);
-                const checked = [...tr.querySelectorAll(".ev")].some((cb) => cb.checked);
-                if (!checked) return;
+        displayRSVP(data.guests);
 
-                const div = document.createElement("div");
-                div.dataset.guestId = id;
-                div.innerHTML = `
-                    <strong>${member.first_name} ${member.last_name}</strong>
-                    <input type="text" class="dietary" placeholder="Dietary" value="${member.dietary || ""}">
-                    <input type="text" class="allergens" placeholder="Allergens" value="${member.allergens || ""}">
-                `;
-                dietaryEl.appendChild(div);
-            });
-        }
+    } catch (error) {
 
-        document.getElementById("back-btn").onclick = () => {
-            stepRsvp.hidden = true;
-            stepLookup.hidden = false;
-        };
+        codeError.textContent =
+            "We couldn't verify your invitation right now. Please try again.";
 
-        document.getElementById("rsvp-form").onsubmit = async (e) => {
-            e.preventDefault();
-            const updates = [...rowsEl.querySelectorAll("tr")].map((tr) => {
-                const id = Number(tr.dataset.guestId);
-                const evs = Object.fromEntries(
-                    [...tr.querySelectorAll(".ev")].map((cb) => [cb.dataset.ev, cb.checked])
-                );
-                const selected = evs.roce || evs.nuptial || evs.reception;
-                const box = dietaryEl.querySelector(`[data-guest-id="${id}"]`);
-                return {
-                    guest_id: id,
-                    selected,
-                    roce: !!evs.roce,
-                    nuptial: !!evs.nuptial,
-                    reception: !!evs.reception,
-                    dietary: box ? box.querySelector(".dietary").value : "",
-                    allergens: box ? box.querySelector(".allergens").value : "",
-                };
-            });
+        console.error("Verification error:", error);
 
-            const res = await fetch(`${API}/api/rsvp`, {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ updates }),
-            });
-            statusEl.textContent = JSON.stringify(await res.json(), null, 2);
-        };
+    } finally {
+
+        verifying = false;
+        verifyButton.disabled = false;
+        verifyButton.textContent = "Continue";
+
+    }
+
+}
+
     </script>
 </body>
 </html>
