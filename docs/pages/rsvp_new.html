@@ -16,19 +16,21 @@
 <body>
     <section id="rsvp-section">
         <h2>RSVP us</h2>
-        <p>We can't wait to celebrate with you! Let's find your invitation... fill in the details below:</p>
+        <p>We can't wait to celebrate with you! Let's fetch your invitation... fill in the details below:</p>
 
         <!-- STEP 1: RSVP SEARCH -->
         <div id="name-search-section">
-            <input type="text" id="surname" placeholder="Start typing your surname..." autocomplete="family-name">
-
-            <div id="name-suggestions" aria-live="polite"></div>
-            <p id="search-message" role="status"></p>
-
-            <label for="invitation-code">Invitation code</label>
-            <input type="text" id="invitation-code" placeholder="Enter your invitation code" autocomplete="off" autocapitalize="characters" inputmode="text" maxlength="5" pattern="[A-Z]{5}">
-            <p class="hint"> You'll find your code on the back of your invitation.</p>
-            <p id="code-error" role="alert"></p>
+            <div class="surname-section">
+                <input type="text" id="surname" placeholder="Start typing your surname..." autocomplete="family-name">
+                <div id="name-suggestions" aria-live="polite"></div>
+                <p id="search-message" role="status"></p>
+            </div>
+           
+            <div class="invitation-section">
+                <input type="text" id="invitation-code" placeholder="Enter your invitation code" autocomplete="off" autocapitalize="characters" inputmode="text" maxlength="5" pattern="[A-Z]{5}">
+                <p class="hint"> You'll find your code on the back of your invitation.</p>
+                <p id="code-error" role="alert"></p>
+            </div>
 
             <button type="button" id="verify-code">Fetch</button>
         </div>
