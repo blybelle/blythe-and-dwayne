@@ -1,40 +1,119 @@
+/* Priotising Mobile devices */
 #rsvp-section {
-    max-width: 500px;
+    width: 100%;
+    max-width: 800px;
     margin: 0 auto;
-    padding: 2rem;
+    padding: 1.25rem;
+    box-sizing: border-box;
 }
+
 
 #rsvp-section input {
     display: block;
     width: 100%;
     box-sizing: border-box;
+
     padding: 12px;
     margin: 10px 0;
+
+    min-height: 44px;
+    font-size: 16px;
 }
+
+
+#name-search-section {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+    align-items: start;
+}
+
+
+/* Left and right sections */
+.surname-section,
+.invitation-section {
+    min-width: 0;
+    width: 100%;
+}
+
+
+/* Inputs fill their respective columns */
+#name-search-section input {
+    width: 100%;
+    box-sizing: border-box;
+}
+
 
 #name-suggestions button {
     display: block;
     width: 100%;
+
     padding: 12px;
+    min-height: 44px;
+
     text-align: left;
+
     background: white;
     border: 1px solid #ddd;
+
     cursor: pointer;
 }
 
-#name-suggestions button:hover {
-    background: #f5f0ee;
+
+/* Hover effects for mouse users */
+@media (hover: hover) {
+    #name-suggestions button:hover {
+        background: #f5f0ee;
+    }
 }
+
 
 #code-error {
     color: #b42318;
 }
 
+
+#invitation-code::placeholder {
+    text-transform: none;
+}
+
 .hint {
     font-size: 0.85rem;
     color: #666;
+    line-height: 1.5;
 }
+
+
+#verify-code {
+    grid-column: 1 / -1;
+    justify-self: center;
+
+    min-height: 44px;
+    padding: 12px 32px;
+
+    cursor: pointer;
+}
+
 
 [hidden] {
     display: none !important;
+}
+
+
+/* DESKTOP: Two columns */
+@media (min-width: 768px) {
+
+    #rsvp-section {
+        padding: 2rem;
+    }
+
+    #name-search-section {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 20px;
+    }
+
+    #verify-code {
+        grid-column: 1 / -1;
+    }
+
 }
