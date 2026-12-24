@@ -13,13 +13,12 @@
 
         <!-- STEP 1: RSVP SEARCH -->
         <div id="name-search-section">
-            <label for="surname">Start typing your surename...</label>
             <input type="text" id="surname" placeholder="Start typing your surname..." autocomplete="family-name">
 
             <div id="name-suggestions"></div>
             <p id="search-message" role="status"></p>
 
-            <input type="text" id="invitation-code" placeholder="Enter your invitation code" autocomplete="off" maxlength="5"> <!-- This should be only in CAPS and submitted in all CAPS  -->
+            <input type="text" id="invitation-code" placeholder="Enter your invitation code" autocomplete="off" maxlength="5" style="text-transform: uppercase;" oninput="this.value = this.value.toUpperCase()"> <!-- This should be only in CAPS and submitted in all CAPS  -->
             <p class="hint">You'll find your code on the back of your invitation.</p>
             <p id="code-error" role="alert"></p>
 
