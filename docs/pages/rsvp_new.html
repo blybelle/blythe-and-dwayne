@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="en">
 <head>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta charset="utf-8" />
     <link rel="stylesheet" href="../css/styles.css">
     <script src="../src/rsvp.js" defer></script>
@@ -29,9 +30,9 @@
             <div class="invitation-section">
                 <input type="text" id="invitation-code" placeholder="Enter your invitation code" autocomplete="off" autocapitalize="characters" inputmode="text" maxlength="5" pattern="[A-Z]{5}">
                 <p class="hint"> You'll find your code on the back of your invitation.</p>
-                <p id="code-error" role="alert"></p>
             </div>
 
+            <p id="code-error" role="alert"></p>
             <button type="button" id="verify-code">Fetch</button>
         </div>
 
