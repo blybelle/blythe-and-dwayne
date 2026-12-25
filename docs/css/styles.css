@@ -1,3 +1,13 @@
+body {
+    margin: 0;
+    min-height: 100vh;
+
+    display: flex;
+    justify-content: center; /* Horizontal */
+    align-items: center;     /* Vertical */
+}
+
+
 /* Priotising Mobile devices */
 #rsvp-section {
     width: 100%;
@@ -24,7 +34,6 @@
 #name-search-section {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
-    gap: 16px;
     align-items: start;
 }
 
@@ -57,6 +66,17 @@
     border: 1px solid #ddd;
 
     cursor: pointer;
+}
+
+#invitation-code {
+    margin-bottom: 0 !important;
+}
+
+.hint {
+    font-size: 12px;
+    /* color: #666; */
+    line-height: 1.5;
+    margin-top: 2px;
 }
 
 
