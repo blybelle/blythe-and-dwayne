@@ -306,21 +306,37 @@ function createGuestForm(guest) {
     <div class="guest-extra">
 
         <label class="dietary-section">
-            Dietary requirements
+            Dietaries
             <input type="text"
                 class="dietary"
                 placeholder="Any dietary requirements?">
         </label>
 
-        <div class="allergen-section">
-            <label>Allergens</label>
+    <div class="allergen-section">
+        <label>Allergens</label>
 
-            <details class="allergen-dropdown">
-                <summary>Select allergens</summary>
+        <div class="allergen-select">
 
-                <div class="allergen-options"></div>
-            </details>
+            <div class="allergen-input" tabindex="0"
+                role="button"
+                aria-label="Select allergens"
+                aria-expanded="false">
+
+                <div class="selected-allergens"></div>
+
+                <span class="allergen-placeholder">
+                    Select allergens...
+                </span>
+
+                <span class="dropdown-arrow">▾</span>
+
+            </div>
+
+            <div class="allergen-options" hidden></div>
+
         </div>
+    </div>
+
 
     </div>
     `;
@@ -354,27 +370,103 @@ function createGuestForm(guest) {
 
 function createAllergenOptions(container) {
 
-    allergens.forEach(allergen => {
+    const selector = container.closest(".allergen-select");
 
-        const label = document.createElement("label");
+    const input = selector.querySelector(".allergen-input");
+    const selectedContainer = selector.querySelector(".selected-allergens");
+    const placeholder = selector.querySelector(".allergen-placeholder");
 
-        const checkbox = document.createElement("input");
-        checkbox.type = "checkbox";
-        checkbox.value = allergen;
+    const selected = new Set();
 
-        label.append(checkbox, document.createTextNode(` ${allergen}`));
+    function render() {
 
-        container.appendChild(label);
+        selectedContainer.replaceChildren();
+        container.replaceChildren();
+
+        selected.forEach(allergen => {
+
+            const tag = document.createElement("span");
+            tag.className = "allergen-tag";
+
+            const text = document.createElement("span");
+            text.textContent = allergen;
+
+            const remove = document.createElement("button");
+            remove.type = "button";
+            remove.textContent = "×";
+            remove.setAttribute("aria-label", `Remove ${allergen}`);
+
+            remove.addEventListener("click", event => {
+
+                event.stopPropagation();
+
+                selected.delete(allergen);
+                render();
+
+            });
+
+            tag.append(text, remove);
+            selectedContainer.appendChild(tag);
+
+        });
+
+        placeholder.hidden = selected.size > 0;
+
+        allergens.forEach(allergen => {
+
+            if (selected.has(allergen)) return;
+
+            const option = document.createElement("button");
+            option.type = "button";
+            option.textContent = allergen;
+
+            option.addEventListener("click", () => {
+
+                selected.add(allergen);
+                render();
+
+            });
+
+            container.appendChild(option);
+
+        });
+
+    }
+
+    function toggleDropdown() {
+
+        container.hidden = !container.hidden;
+
+        input.setAttribute(
+            "aria-expanded",
+            String(!container.hidden)
+        );
+
+    }
+
+    input.addEventListener("click", toggleDropdown);
+
+    input.addEventListener("keydown", event => {
+
+        if (event.key === "Enter" || event.key === " ") {
+            event.preventDefault();
+            toggleDropdown();
+        }
 
     });
 
-    const summary = container.closest(".allergen-dropdown").querySelector("summary");
+    document.addEventListener("click", event => {
 
-    container.addEventListener("change", () => {
-        const selected = container.querySelectorAll("input:checked");
+        if (!selector.contains(event.target)) {
 
-        summary.textContent = selected.length ? `${selected.length} allergen(s) selected` : "Select allergens";
+            container.hidden = true;
+            input.setAttribute("aria-expanded", "false");
+
+        }
+
     });
+
+    render();
 
 }
 
@@ -400,8 +492,8 @@ function collectRSVP() {
             dietary: card.querySelector(".dietary").value.trim(),
 
             allergens: Array.from(
-                card.querySelectorAll(".allergen-options input:checked")
-            ).map(input => input.value)
+                card.querySelectorAll(".allergen-tag > span")
+            ).map(tag => tag.textContent)
         };
 
         responses.push(response);

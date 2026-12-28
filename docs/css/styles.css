@@ -178,17 +178,61 @@ body {
     box-sizing: border-box;
 }
 
-
-.allergen-dropdown {
+.allergen-select {
     position: relative;
+    width: 100%;
 }
 
-.allergen-dropdown summary {
-    cursor: pointer;
-    padding: 0.75rem;
+.allergen-input {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.35rem;
+
+    min-height: 44px;
+    padding: 0.5rem;
+
     border: 1px solid #ccc;
     border-radius: 6px;
-    list-style: none;
+
+    cursor: pointer;
+    background: white;
+}
+
+.selected-allergens {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+    min-width: 0;
+}
+
+.allergen-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+
+    padding: 0.25rem 0.5rem;
+
+    background: #f5e9e6;
+    border-radius: 20px;
+
+    font-size: 0.85rem;
+    white-space: normal;
+}
+
+.allergen-tag button {
+    border: none;
+    background: none;
+    cursor: pointer;
+    font-size: 1rem;
+}
+
+.allergen-placeholder {
+    color: #777;
+}
+
+.dropdown-arrow {
+    margin-left: auto;
 }
 
 .allergen-options {
@@ -201,17 +245,31 @@ body {
     border: 1px solid #ddd;
     border-radius: 6px;
 
-    padding: 0.75rem;
     max-height: 220px;
     overflow-y: auto;
 
     z-index: 10;
 }
 
-.allergen-options label {
+.allergen-options button {
     display: block;
-    padding: 0.35rem 0;
+    width: 100%;
+
+    padding: 0.65rem;
+    text-align: left;
+
+    border: none;
+    background: white;
     cursor: pointer;
+}
+
+.allergen-options button:hover {
+    background: #f5f0ee;
+}
+
+.allergen-options[hidden],
+.allergen-placeholder[hidden] {
+    display: none !important;
 }
 
 
