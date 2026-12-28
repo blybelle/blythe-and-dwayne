@@ -8,34 +8,18 @@ const searchMessage = document.getElementById("search-message");
 const codeInput = document.getElementById("invitation-code");
 const codeError = document.getElementById("code-error");
 
-// const selectedNameElement = document.getElementById("selected-name");
 const verifyButton = document.getElementById("verify-code");
+const submitButton = document.getElementById("submit-rsvp");
 
 const rsvpDetails = document.getElementById("rsvp-details");
 const guestList = document.getElementById("guest-list");
+
 
 let selectedLastName = null;
 let debounceTimer;
 let searchController;
 let searchVersion = 0;
 let verifying = false;
-
-const allergens = [
-    "Celery",
-    "Gluten",
-    "Crustaceans",
-    "Eggs",
-    "Fish",
-    "Lupin",
-    "Milk",
-    "Molluscs",
-    "Mustard",
-    "Nuts",
-    "Peanuts",
-    "Sesame",
-    "Soya",
-    "Sulphur dioxide and sulphites"
-];
 
 
 // fetch on load for instant client-side filtering
@@ -116,55 +100,6 @@ function displaySuggestions(names) {
 }
 
 
-
-// Auto capitalise while typing
-codeInput.addEventListener("input", () => {
-    codeInput.value = codeInput.value
-        .toUpperCase()
-        .replace(/[^A-Z]/g, "")
-        .slice(0, 5);
-});
-
-
-
-// Search surnames on type
-surnameInput.addEventListener("input", () => {
-    clearTimeout(debounceTimer);
-
-    searchController?.abort();
-    searchVersion++;
-
-    // Reset previous selection
-    selectedLastName = null;
-
-
-    const version = searchVersion;
-    const value = surnameInput.value.trim();
-
-    suggestions.replaceChildren();
-    searchMessage.textContent = "";
-
-    if (value.length < 3) {
-        return;
-    }
-
-    debounceTimer = setTimeout(() => {
-        fetchNames(value, version);
-    }, 500);
-
-});
-
-
-verifyButton.addEventListener("click", verifyInvitation);
-
-
-codeInput.addEventListener("keydown", event => {
-    if (event.key === "Enter") {
-        verifyInvitation();
-    }
-});
-
-
 async function verifyInvitation() {
 
     if (verifying) return;
@@ -211,7 +146,7 @@ async function verifyInvitation() {
         if (!Array.isArray(data.guests) || data.guests.length === 0) {
 
             codeError.textContent =
-                "We couldn't find an invitation matching those details. Please check your code and try again.";
+                "We couldn't find an invitation matching those details. Please check the entered details and try again.";
 
             return;
         }
@@ -391,7 +326,7 @@ function createAllergenOptions(container) {
 
             const remove = document.createElement("button");
             remove.type = "button";
-            remove.textContent = "×";
+            remove.textContent = "x";
             remove.setAttribute("aria-label", `Remove ${allergen}`);
 
             remove.addEventListener("click", event => {
@@ -470,13 +405,15 @@ function createAllergenOptions(container) {
 
 
 function collectRSVP() {
-
     const responses = [];
-
+    
     document.querySelectorAll(".guest-card").forEach(card => {
-
         const response = {
             guest_id: Number(card.dataset.guestId),
+
+            first_name: card.querySelector(".first-name"),
+
+            last_name: card.querySelector(".last-name"),
 
             roce: card.querySelector('[data-event="roce"]')
                 .getAttribute("aria-pressed") === "true" ? "yes" : "no",
@@ -495,8 +432,117 @@ function collectRSVP() {
         };
 
         responses.push(response);
-
     });
 
     return responses;
 }
+
+
+async function submitRSVP(event) {
+
+    event.preventDefault();
+
+    const message = document.getElementById("rsvp-message");
+
+    const responses = collectRSVP();
+
+    submitButton.disabled = true;
+    submitButton.textContent = "Submitting...";
+    message.textContent = "";
+
+    try {
+        const response = await fetch(
+            `${API_BASE}/api/submit-rsvp`,
+            {
+                method: "POST",
+                headers: {"Content-Type": "application/json"},
+                body: JSON.stringify({guests: responses})
+            }
+        );
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            throw new Error(data.error || "Unable to submit RSVP");
+        }
+
+        message.textContent = "Thank you! Your RSVP has been submitted successfully.";
+
+    } catch (error) {
+        console.error("RSVP submission error:", error);
+        message.textContent = "Something went wrong. Please try again.";
+
+    } finally {
+        submitButton.disabled = false;
+        submitButton.textContent = "Submit RSVP";
+    }
+
+}
+
+
+const allergens = [
+    "Celery",
+    "Gluten",
+    "Crustaceans",
+    "Eggs",
+    "Fish",
+    "Lupin",
+    "Milk",
+    "Molluscs",
+    "Mustard",
+    "Nuts",
+    "Peanuts",
+    "Sesame",
+    "Soya",
+    "Sulphur dioxide and sulphites"
+];
+
+
+// Auto capitalise while typing
+codeInput.addEventListener("input", () => {
+    codeInput.value = codeInput.value
+        .toUpperCase()
+        .replace(/[^A-Z]/g, "")
+        .slice(0, 5);
+});
+
+
+
+// Search surnames on type
+surnameInput.addEventListener("input", () => {
+    clearTimeout(debounceTimer);
+
+    searchController?.abort();
+    searchVersion++;
+
+    // Reset previous selection
+    selectedLastName = null;
+
+
+    const version = searchVersion;
+    const value = surnameInput.value.trim();
+
+    suggestions.replaceChildren();
+    searchMessage.textContent = "";
+
+    if (value.length < 3) {
+        return;
+    }
+
+    debounceTimer = setTimeout(() => {
+        fetchNames(value, version);
+    }, 500);
+
+});
+
+
+verifyButton.addEventListener("click", verifyInvitation);
+
+
+codeInput.addEventListener("keydown", event => {
+    if (event.key === "Enter") {
+        verifyInvitation();
+    }
+});
+
+document.getElementById("rsvp-form").addEventListener("submit", submitRSVP);

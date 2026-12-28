@@ -295,7 +295,8 @@ body {
     }
 
     rsvp-section.rsvp-details-active #rsvp-section {
-        padding: 0 3rem;
+        padding: 0 10rem;
+        max-width: unset;
     }
 
 }
