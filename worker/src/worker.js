@@ -62,7 +62,7 @@ export default {
 
 
         // 2. Full group details after clicking a name
-        if (url.pathname === "/api/rsvp-group_details" && request.method === "GET") {
+        if (url.pathname === "/api/rsvp-group-details" && request.method === "GET") {
             const lastName = url.searchParams.get("lastName");
             const code = url.searchParams.get("code");
 
@@ -73,9 +73,18 @@ export default {
             try {
                 const { results } = await env.DB
                 .prepare(
-                    `SELECT g.guest_id, g.first_name || ' ' || g.last_name as name, g.dietary, g.table_number, r.event_id, r.response
-                     FROM household h INNER JOIN guests g ON h.household_id = g.household_id LEFT OUTER JOIN rsvps r on g.guest_id = r.guest_id
-                     WHERE g.last_name = ?1 and h.rsvp_code = ?2`
+                    `SELECT g.guest_id, g.first_name, g.last_name,
+                        MAX(CASE e.event WHEN 'Roce' THEN r.response END) AS roce,
+                        MAX(CASE e.event WHEN 'Nuptial' THEN r.response END) AS nuptial,
+                        MAX(CASE e.event WHEN 'Reception' THEN r.response END) AS reception,
+                        g.dietary
+                    FROM household h
+                        INNER JOIN guests g ON h.household_id = g.household_id
+                        LEFT JOIN rsvps r ON g.guest_id = r.guest_id
+                        LEFT JOIN events e ON r.event_id = e.event_id
+                    WHERE g.last_name = ?1
+                        AND h.rsvp_code = ?2
+                    GROUP BY g.guest_id`
                 ).bind(lastName, code).all();
                 return Response.json({ guests: results }, { headers });
             } catch (error) {

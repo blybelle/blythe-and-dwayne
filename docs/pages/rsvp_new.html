@@ -7,12 +7,6 @@
     <script src="../src/rsvp.js" defer></script>
         
     <title>RSVP</title>
-    <style>
-        #invitation-code::placeholder {
-            text-transform: none;
-        }
-
-    </style>
 </head>
 <body>
     <section id="rsvp-section">
@@ -39,10 +33,20 @@
         <!-- STEP 2: RSVP DETAILS -->
         <div id="rsvp-details" hidden>
             <h3>Your Invitation</h3>
-            <div id="guest-list"></div>
+            <p>Please confirm your attendance for each event.</p>
+
+            <form id="rsvp-form">
+                <div id="guest-list"></div>
+                
+                <button type="submit" id="submit-rsvp">Submit your RSVP</button>
+                <p id="rsvp-message" role="status"></p>
+            </form>
+
         </div>
 
     </section>
+
+
 
 </body>
 </html>

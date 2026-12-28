@@ -20,6 +20,23 @@ let searchController;
 let searchVersion = 0;
 let verifying = false;
 
+const allergens = [
+    "Celery",
+    "Gluten",
+    "Crustaceans",
+    "Eggs",
+    "Fish",
+    "Lupin",
+    "Milk",
+    "Molluscs",
+    "Mustard",
+    "Nuts",
+    "Peanuts",
+    "Sesame",
+    "Soya",
+    "Sulphur dioxide and sulphites"
+];
+
 
 // fetch on load for instant client-side filtering
 async function fetchNames(value, version) {
@@ -119,8 +136,6 @@ surnameInput.addEventListener("input", () => {
 
     // Reset previous selection
     selectedLastName = null;
-    codeInput.value = "";
-    codeError.textContent = "";
 
 
     const version = searchVersion;
@@ -201,7 +216,7 @@ async function verifyInvitation() {
             return;
         }
 
-        displayRSVP(data.guests);
+        displayGuests(data.guests);
 
     } catch (error) {
 
@@ -218,4 +233,178 @@ async function verifyInvitation() {
 
     }
 
+}
+
+
+function displayGuests(guests) {
+    guestList.replaceChildren();
+
+    guests.forEach(guest => {
+        const guestForm = createGuestForm(guest);
+        guestList.appendChild(guestForm);
+
+    });
+
+    document.getElementById("name-search-section").hidden = true;
+    document.getElementById("rsvp-details").hidden = false;
+
+}
+
+
+function createGuestForm(guest) {
+
+    const guestCard = document.createElement("div");
+    guestCard.className = "guest-card";
+    guestCard.dataset.guestId = guest.guest_id;
+
+    guestCard.innerHTML = `
+    <!-- ROW 1: NAME + EVENTS -->
+    <div class="guest-main">
+
+        <div class="guest-name">
+            <input type="text"
+                class="first-name"
+                placeholder="First name"
+                readonly>
+
+            <input type="text"
+                class="last-name"
+                placeholder="Last name"
+                readonly>
+        </div>
+
+        <div class="event-buttons">
+
+            <button type="button"
+                    class="event-toggle"
+                    data-event="roce"
+                    aria-pressed="false">
+                Roce
+            </button>
+
+            <button type="button"
+                    class="event-toggle"
+                    data-event="nuptial"
+                    aria-pressed="false">
+                Nuptial
+            </button>
+
+            <button type="button"
+                    class="event-toggle"
+                    data-event="reception"
+                    aria-pressed="false">
+                Reception
+            </button>
+
+        </div>
+
+    </div>
+
+    <!-- ROW 2: DIETARY + ALLERGENS -->
+    <div class="guest-extra">
+
+        <label class="dietary-section">
+            Dietary requirements
+            <input type="text"
+                class="dietary"
+                placeholder="Any dietary requirements?">
+        </label>
+
+        <div class="allergen-section">
+            <label>Allergens</label>
+
+            <details class="allergen-dropdown">
+                <summary>Select allergens</summary>
+
+                <div class="allergen-options"></div>
+            </details>
+        </div>
+
+    </div>
+    `;
+
+    guestCard.querySelector(".first-name").value = guest.first_name ?? "";
+    guestCard.querySelector(".last-name").value = guest.last_name ?? "";
+
+    guestCard.querySelectorAll(".event-toggle").forEach(button => {
+        const event = button.dataset.event;
+
+        // Initialise using the existing RSVP response
+        const attending = guest[event] === "yes";
+        button.setAttribute("aria-pressed", String(attending));
+
+        button.addEventListener("click", () => {
+            const isSelected = button.getAttribute("aria-pressed") === "true";
+            button.setAttribute("aria-pressed", String(!isSelected));
+        });
+
+    });
+
+    guestCard.querySelector(".dietary").value = guest.dietary ?? "";
+
+    createAllergenOptions(
+        guestCard.querySelector(".allergen-options")
+    );
+
+    return guestCard;
+}
+
+
+function createAllergenOptions(container) {
+
+    allergens.forEach(allergen => {
+
+        const label = document.createElement("label");
+
+        const checkbox = document.createElement("input");
+        checkbox.type = "checkbox";
+        checkbox.value = allergen;
+
+        label.append(checkbox, document.createTextNode(` ${allergen}`));
+
+        container.appendChild(label);
+
+    });
+
+    const summary = container.closest(".allergen-dropdown").querySelector("summary");
+
+    container.addEventListener("change", () => {
+        const selected = container.querySelectorAll("input:checked");
+
+        summary.textContent = selected.length ? `${selected.length} allergen(s) selected` : "Select allergens";
+    });
+
+}
+
+
+function collectRSVP() {
+
+    const responses = [];
+
+    document.querySelectorAll(".guest-card").forEach(card => {
+
+        const response = {
+            guest_id: Number(card.dataset.guestId),
+
+            roce: card.querySelector('[data-event="roce"]')
+                .getAttribute("aria-pressed") === "true" ? "yes" : "no",
+
+            nuptial: card.querySelector('[data-event="nuptial"]')
+                .getAttribute("aria-pressed") === "true" ? "yes" : "no",
+
+            reception: card.querySelector('[data-event="reception"]')
+                .getAttribute("aria-pressed") === "true" ? "yes" : "no",
+
+            dietary: card.querySelector(".dietary").value.trim(),
+
+            allergens: Array.from(
+                card.querySelectorAll(".allergen-options input:checked")
+            ).map(input => input.value)
+        };
+
+        responses.push(response);
+
+    });
+
+    return responses;
 }

@@ -115,6 +115,117 @@ body {
 }
 
 
+.guest-main {
+    display: grid;
+    grid-template-columns: 2fr 3fr;
+    align-items: center;
+    gap: 1rem;
+}
+
+.guest-name {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.75rem;
+    min-width: 0;
+}
+
+.guest-name input {
+    width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+}
+
+.guest-card {
+    padding: 1.5rem;
+    margin-bottom: 1.5rem;
+    border: 1px solid #ddd;
+    border-radius: 10px;
+}
+
+
+.event-buttons {
+    display: flex;
+    gap: 0.75rem;
+    margin-top: 0;
+}
+
+.event-toggle {
+    flex: 1;
+    opacity: 0.35;
+    cursor: pointer;
+    transition: opacity 0.2s ease;
+}
+
+.event-toggle[aria-pressed="true"] {
+    opacity: 1;
+}
+
+
+.guest-extra {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+    margin-top: 1rem;
+    margin-left: 1.5rem;
+    align-items: start;
+}
+
+
+.dietary-section {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+.dietary {
+    width: 100%;
+    box-sizing: border-box;
+}
+
+
+.allergen-section {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    min-width: 0;
+}
+
+.allergen-dropdown {
+    position: relative;
+}
+
+.allergen-dropdown summary {
+    cursor: pointer;
+    padding: 0.75rem;
+    border: 1px solid #ccc;
+    border-radius: 6px;
+    list-style: none;
+}
+
+.allergen-options {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+
+    background: white;
+    border: 1px solid #ddd;
+    border-radius: 6px;
+
+    padding: 0.75rem;
+    max-height: 220px;
+    overflow-y: auto;
+
+    z-index: 10;
+}
+
+.allergen-options label {
+    display: block;
+    padding: 0.35rem 0;
+    cursor: pointer;
+}
+
+
 [hidden] {
     display: none !important;
 }
@@ -134,6 +245,23 @@ body {
 
     #verify-code {
         grid-column: 1 / -1;
+    }
+
+    .guest-main {
+        grid-template-columns: 1fr;
+    }
+
+    .guest-name {
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .event-buttons {
+        width: 100%;
+    }
+
+    .guest-extra {
+        grid-template-columns: 1fr;
+        margin-left: 0.75rem;
     }
 
 }
