@@ -242,11 +242,13 @@ function displayGuests(guests) {
     guests.forEach(guest => {
         const guestForm = createGuestForm(guest);
         guestList.appendChild(guestForm);
-
     });
 
     document.getElementById("name-search-section").hidden = true;
     document.getElementById("rsvp-details").hidden = false;
+
+    // Expand the layout when RSVP details are displayed
+    document.body.classList.add("rsvp-details-active");
 
 }
 
