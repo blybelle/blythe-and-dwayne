@@ -126,19 +126,19 @@ export default {
                 }
 
                 // Save dietary requirements and allergens
+                // allergens = ?5,
+                        // JSON.stringify(guest.allergens || [])
                 stmts.push(env.DB.prepare(`
                     UPDATE guests
                     SET first_name = ?2,
                         last_name = ?3, 
                         dietary = ?4,
-                        allergens = ?5
                     WHERE guest_id = ?1
                     `).bind(
                         guest.guest_id,
                         guest.first_name,
                         guest.last_name,
-                        String(guest.dietary || "").trim(),
-                        JSON.stringify(guest.allergens || [])
+                        String(guest.dietary || "").trim()
                 ));
             }
 
