@@ -410,7 +410,7 @@ function collectRSVP() {
             guest_id: Number(card.dataset.guestId),
 
             first_name: card.querySelector(".first-name").value.trim(),
-            
+
             last_name: card.querySelector(".last-name").value.trim(),
 
             roce: card.querySelector('[data-event="roce"]')
@@ -444,7 +444,7 @@ async function submitRSVP(event) {
 
     const responses = collectRSVP();
 
-    console.log(responses);
+    console.log("collectRSVP:", responses);
 
     submitButton.disabled = true;
     submitButton.textContent = "Submitting...";
