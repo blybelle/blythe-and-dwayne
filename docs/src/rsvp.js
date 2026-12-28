@@ -462,7 +462,7 @@ async function submitRSVP(event) {
 
         const data = await response.json();
         console.log("HTTP Status:", response.status);
-        console.log("API Response:", data);
+        console.log("API Response:", data); 
         
         // if (!response.ok) {
         //     throw new Error(data.error || "Unable to submit RSVP");
