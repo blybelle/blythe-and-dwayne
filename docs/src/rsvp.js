@@ -452,7 +452,7 @@ async function submitRSVP(event) {
 
     try {
         const response = await fetch(
-            `${API_BASE}/api/submit-rsvp`,
+            `${API_BASE}/api/rsvp`,
             {
                 method: "POST",
                 headers: {"Content-Type": "application/json"},
