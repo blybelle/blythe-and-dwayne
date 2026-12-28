@@ -201,13 +201,11 @@ function createGuestForm(guest) {
         <div class="guest-name">
             <input type="text"
                 class="first-name"
-                placeholder="First name"
-                readonly>
+                placeholder="First name">
 
             <input type="text"
                 class="last-name"
-                placeholder="Last name"
-                readonly>
+                placeholder="Last name">
         </div>
 
         <div class="event-buttons">
@@ -411,9 +409,9 @@ function collectRSVP() {
         const response = {
             guest_id: Number(card.dataset.guestId),
 
-            first_name: card.querySelector(".first-name"),
-
-            last_name: card.querySelector(".last-name"),
+            first_name: card.querySelector(".first-name").value.trim(),
+            
+            last_name: card.querySelector(".last-name").value.trim(),
 
             roce: card.querySelector('[data-event="roce"]')
                 .getAttribute("aria-pressed") === "true" ? "yes" : "no",
@@ -445,6 +443,8 @@ async function submitRSVP(event) {
     const message = document.getElementById("rsvp-message");
 
     const responses = collectRSVP();
+
+    console.log(responses);
 
     submitButton.disabled = true;
     submitButton.textContent = "Submitting...";
