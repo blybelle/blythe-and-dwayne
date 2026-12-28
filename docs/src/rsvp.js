@@ -328,8 +328,6 @@ function createGuestForm(guest) {
                     Select allergens...
                 </span>
 
-                <span class="dropdown-arrow">▾</span>
-
             </div>
 
             <div class="allergen-options" hidden></div>

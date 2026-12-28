@@ -164,7 +164,6 @@ body {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 1rem;
     margin-top: 1rem;
-    margin-left: 1.5rem;
     align-items: start;
 }
 
