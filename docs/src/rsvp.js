@@ -456,13 +456,13 @@ async function submitRSVP(event) {
             {
                 method: "POST",
                 headers: {"Content-Type": "application/json"},
-                body: JSON.stringify({guests: responses})
+                body: JSON.stringify({updates: responses})
             }
         );
 
         const data = await response.json();
         console.log("HTTP Status:", response.status);
-        console.log("API Response:", data); 
+        console.log("API Response:", data);
         
         // if (!response.ok) {
         //     throw new Error(data.error || "Unable to submit RSVP");
