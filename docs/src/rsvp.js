@@ -456,7 +456,7 @@ async function submitRSVP(event) {
 
     const responses = collectRSVP();
 
-    console.log("collectRSVP:", responses);
+    console.debug("collectRSVP:", responses);
 
     submitButton.disabled = true;
     submitButton.textContent = "Submitting...";
@@ -473,8 +473,8 @@ async function submitRSVP(event) {
         );
 
         const data = await response.json();
-        console.log("HTTP Status:", response.status);
-        console.log("API Response:", data);
+        console.debug("HTTP Status:", response.status);
+        console.debug("API Response:", data);
         
         // if (!response.ok) {
         //     throw new Error(data.error || "Unable to submit RSVP");
