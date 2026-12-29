@@ -291,15 +291,27 @@ function createGuestForm(guest) {
 
     guestCard.querySelector(".dietary").value = guest.dietary ?? "";
 
-    createAllergenOptions(
-        guestCard.querySelector(".allergen-options")
-    );
+
+    let selectedAllergens = [];
+
+    try {
+        selectedAllergens = guest.allergen ? JSON.parse(guest.allergen) : [];
+
+        if (!Array.isArray(selectedAllergens)) {
+            selectedAllergens = [];
+        }
+    } catch (error) {
+        console.error("Invalid allergen data:", error);
+        selectedAllergens = [];
+    }
+
+    createAllergenOptions(guestCard.querySelector(".allergen-options"), selectedAllergens);
 
     return guestCard;
 }
 
 
-function createAllergenOptions(container) {
+function createAllergenOptions(container, existingAllergens = []) {
 
     const selector = container.closest(".allergen-select");
 
@@ -307,7 +319,7 @@ function createAllergenOptions(container) {
     const selectedContainer = selector.querySelector(".selected-allergens");
     const placeholder = selector.querySelector(".allergen-placeholder");
 
-    const selected = new Set();
+    const selected = new Set(existingAllergens);
 
     function render() {
 

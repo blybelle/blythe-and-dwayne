@@ -77,13 +77,19 @@ export default {
                         MAX(CASE e.event WHEN 'Roce' THEN r.response END) AS roce,
                         MAX(CASE e.event WHEN 'Nuptial' THEN r.response END) AS nuptial,
                         MAX(CASE e.event WHEN 'Reception' THEN r.response END) AS reception,
-                        g.dietary
+                        g.dietary,
+                        g.allergen
                     FROM household h
                         INNER JOIN guests g ON h.household_id = g.household_id
                         LEFT JOIN rsvps r ON g.guest_id = r.guest_id
                         LEFT JOIN events e ON r.event_id = e.event_id
-                    WHERE g.last_name = ?1
-                        AND h.rsvp_code = ?2
+                    WHERE h.rsvp_code = ?2
+                        AND EXISTS (
+  							SELECT 1
+                            FROM guests g2
+  							WHERE g2.household_id = h.household_id 
+                              AND g2.last_name = ?1
+                        )
                     GROUP BY g.guest_id`
                 ).bind(lastName, code).all();
                 return Response.json({ guests: results }, { headers });
@@ -133,12 +139,14 @@ export default {
                     SET first_name = ?2,
                         last_name = ?3, 
                         dietary = ?4,
+                        allergen = ?5
                     WHERE guest_id = ?1
                     `).bind(
                         guest.guest_id,
                         guest.first_name,
                         guest.last_name,
-                        String(guest.dietary || "").trim()
+                        String(guest.dietary ?? "").trim() || null,
+                        Array.isArray(guest.allergens) && guest.allergens.length > 0 ? JSON.stringify(guest.allergens) : null
                 ));
             }
 
