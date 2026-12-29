@@ -1,12 +1,18 @@
 {
   "name": "wedding-rsvp-api",
   "main": "src/worker.js",
-  "compatibility_date": "2026-12-01",
+  "compatibility_date": "2026-12-21",
   "d1_databases": [
     {
       "binding": "DB",
       "database_name": "wedding",
       "database_id": "6468ca80-0261-40a4-9605-4b38bd8564a3"
     }
-  ]
+  ],
+  "observability": {
+    "logs": {
+      "enabled": true,
+      "invocation_logs": true
+    }
+  }
 }

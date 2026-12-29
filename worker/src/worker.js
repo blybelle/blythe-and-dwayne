@@ -62,7 +62,7 @@ export default {
 
 
         // 2. Full group details after clicking a name
-        if (url.pathname === "/api/rsvp-group_details" && request.method === "GET") {
+        if (url.pathname === "/api/rsvp-group-details" && request.method === "GET") {
             const lastName = url.searchParams.get("lastName");
             const code = url.searchParams.get("code");
 
@@ -73,9 +73,18 @@ export default {
             try {
                 const { results } = await env.DB
                 .prepare(
-                    `SELECT g.guest_id, g.first_name || ' ' || g.last_name as name, g.dietary, g.table_number, r.event_id, r.response
-                     FROM household h INNER JOIN guests g ON h.household_id = g.household_id LEFT OUTER JOIN rsvps r on g.guest_id = r.guest_id
-                     WHERE g.last_name = ?1 and h.rsvp_code = ?2`
+                    `SELECT g.guest_id, g.first_name, g.last_name,
+                        MAX(CASE e.event WHEN 'Roce' THEN r.response END) AS roce,
+                        MAX(CASE e.event WHEN 'Nuptial' THEN r.response END) AS nuptial,
+                        MAX(CASE e.event WHEN 'Reception' THEN r.response END) AS reception,
+                        g.dietary
+                    FROM household h
+                        INNER JOIN guests g ON h.household_id = g.household_id
+                        LEFT JOIN rsvps r ON g.guest_id = r.guest_id
+                        LEFT JOIN events e ON r.event_id = e.event_id
+                    WHERE g.last_name = ?1
+                        AND h.rsvp_code = ?2
+                    GROUP BY g.guest_id`
                 ).bind(lastName, code).all();
                 return Response.json({ guests: results }, { headers });
             } catch (error) {
@@ -86,51 +95,57 @@ export default {
         }
 
 
-        // // 3. Save RSVP selections + dietary/allergens for selected guests
-        // if (url.pathname === "/api/rsvp" && request.method === "POST") {
-        //     const body = await request.json();
-        //     const updates = Array.isArray(body?.updates) ? body.updates : [];
+        // 3. Save RSVP selections + dietary/allergens
+        if (url.pathname === "/api/rsvp" && request.method === "POST") {
 
-        //     const stmts = updates.map((u) =>
-        //         env.DB
-        //             .prepare(
-        //                 `UPDATE rsvp
-        //                 SET event_id = 1, // roce
-        //                 response = ?2
-        //                 WHERE guest_id = ?1
-        //                 ;
+            const body = await request.json();
+            const updates = Array.isArray(body?.updates) ? body.updates : [];
 
-        //                 UPDATE rsvp
-        //                 SET event_id = 2, // nuptial
-        //                 response = ?3
-        //                 WHERE guest_id = ?1
-        //                 ;
-                        
-        //                 UPDATE rsvp
-        //                 SET event_id = 3, // reception
-        //                 response = ?4
-        //                 WHERE guest_id = ?1
-        //                 ;
+            if (updates.length === 0) {
+                return Response.json(
+                    { error: "No RSVP responses provided" },
+                    { status: 400, headers }
+                );
+            }
 
-        //                 UPDATE guests
-        //                 SET dietary = ?5
-        //                 WHERE guest_id = ?1
-        //                 ;`
-        //             )
-        //             .bind(
-        //                 u.guest_id,
-        //                 u.roce ? 'no' : 'yes',
-        //                 u.nuptial ? 'no' : 'yes',
-        //                 u.reception ? 'no' : 'yes',
-        //                 u.selected ? String(u.dietary || "").trim() : null
-        //             )
-        //     );
+            const stmts = [];
+            const events = ["roce", "nuptial", "reception"];
 
-        //     if (stmts.length > 0) {
-        //         await env.DB.batch(stmts);
-        //     }
-        //     return Response.json({ ok: true, updated: stmts.length }, { headers });
-        // }
+            for (const guest of updates) {
+                // Save attendance for each event
+                for (const event of events) {
+                    stmts.push(env.DB.prepare(`
+                        INSERT INTO rsvps (guest_id, event_id, response)
+                        SELECT ?1, e.event_id, ?3
+                        FROM events AS e
+                        WHERE e.slug = ?2
+                        ON CONFLICT (guest_id, event_id)
+                        DO UPDATE SET response = excluded.response
+                        `).bind(guest.guest_id, event, guest[event])
+                    );
+                }
+
+                // Save dietary requirements and allergens
+                // allergens = ?5,
+                        // JSON.stringify(guest.allergens || [])
+                stmts.push(env.DB.prepare(`
+                    UPDATE guests
+                    SET first_name = ?2,
+                        last_name = ?3, 
+                        dietary = ?4,
+                    WHERE guest_id = ?1
+                    `).bind(
+                        guest.guest_id,
+                        guest.first_name,
+                        guest.last_name,
+                        String(guest.dietary || "").trim()
+                ));
+            }
+
+            await env.DB.batch(stmts);
+            return Response.json({ok: true, updated: updates.length}, { headers });
+        }
+
 
         return Response.json({ error: "Not found" }, { status: 404, headers });
     },

@@ -1,40 +1,302 @@
-#rsvp-section {
-    max-width: 500px;
-    margin: 0 auto;
-    padding: 2rem;
+body {
+    margin: 0;
+    min-height: 100vh;
+
+    display: flex;
+    justify-content: center; /* Horizontal */
+    align-items: center;     /* Vertical */
 }
+
+
+/* Priotising Mobile devices */
+#rsvp-section {
+    width: 100%;
+    max-width: 800px;
+    margin: 0 auto;
+    padding: 1.25rem;
+    box-sizing: border-box;
+}
+
 
 #rsvp-section input {
     display: block;
     width: 100%;
     box-sizing: border-box;
+
     padding: 12px;
     margin: 10px 0;
+
+    min-height: 44px;
+    font-size: 16px;
 }
+
+
+#name-search-section {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-items: start;
+}
+
+
+/* Left and right sections */
+.surname-section,
+.invitation-section {
+    min-width: 0;
+    width: 100%;
+}
+
+
+/* Inputs fill their respective columns */
+#name-search-section input {
+    width: 100%;
+    box-sizing: border-box;
+}
+
 
 #name-suggestions button {
     display: block;
     width: 100%;
+
     padding: 12px;
+    min-height: 44px;
+
     text-align: left;
+
     background: white;
     border: 1px solid #ddd;
+
     cursor: pointer;
 }
 
-#name-suggestions button:hover {
-    background: #f5f0ee;
+#invitation-code {
+    margin-bottom: 0 !important;
 }
+
+.hint {
+    font-size: 12px;
+    /* color: #666; */
+    line-height: 1.5;
+    margin-top: 2px;
+}
+
+
+/* Hover effects for mouse users */
+@media (hover: hover) {
+    #name-suggestions button:hover {
+        background: #f5f0ee;
+    }
+}
+
 
 #code-error {
     color: #b42318;
 }
 
+
+#invitation-code::placeholder {
+    text-transform: none;
+}
+
 .hint {
     font-size: 0.85rem;
     color: #666;
+    line-height: 1.5;
 }
+
+
+#verify-code {
+    grid-column: 1 / -1;
+    justify-self: center;
+
+    min-height: 44px;
+    padding: 12px 32px;
+
+    cursor: pointer;
+}
+
+
+.guest-main {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1rem;
+}
+
+.guest-name {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.75rem;
+}
+
+.guest-name input {
+    width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+}
+
+.guest-card {
+    padding: 1.5rem;
+    margin-bottom: 1.5rem;
+    border: 1px solid #ddd;
+    border-radius: 10px;
+}
+
+
+.event-buttons {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.75rem;
+}
+
+.event-toggle {
+    min-width: 0;
+    opacity: 0.35;
+    cursor: pointer;
+    transition: opacity 0.2s ease;
+}
+
+.event-toggle[aria-pressed="true"] {
+    opacity: 1;
+}
+
+
+.guest-extra {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1rem;
+    margin-top: 1rem;
+    align-items: start;
+}
+
+.dietary-section,
+.allergen-section {
+    min-width: 0;
+}
+
+.dietary {
+    width: 100%;
+    box-sizing: border-box;
+}
+
+.allergen-select {
+    position: relative;
+    width: 100%;
+}
+
+.allergen-input {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.35rem;
+
+    min-height: 44px;
+    padding: 0.5rem;
+
+    border: 1px solid #ccc;
+    border-radius: 6px;
+
+    cursor: pointer;
+    background: white;
+}
+
+.selected-allergens {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+    min-width: 0;
+}
+
+.allergen-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+
+    padding: 0.25rem 0.5rem;
+
+    background: #f5e9e6;
+    border-radius: 20px;
+
+    font-size: 0.85rem;
+    white-space: normal;
+}
+
+.allergen-tag button {
+    border: none;
+    background: none;
+    cursor: pointer;
+    font-size: 1rem;
+}
+
+.allergen-placeholder {
+    color: #777;
+}
+
+.dropdown-arrow {
+    margin-left: auto;
+}
+
+.allergen-options {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+
+    background: white;
+    border: 1px solid #ddd;
+    border-radius: 6px;
+
+    max-height: 220px;
+    overflow-y: auto;
+
+    z-index: 10;
+}
+
+.allergen-options button {
+    display: block;
+    width: 100%;
+
+    padding: 0.65rem;
+    text-align: left;
+
+    border: none;
+    background: white;
+    cursor: pointer;
+}
+
+.allergen-options button:hover {
+    background: #f5f0ee;
+}
+
+.allergen-options[hidden],
+.allergen-placeholder[hidden] {
+    display: none !important;
+}
+
 
 [hidden] {
     display: none !important;
+}
+
+
+/* DESKTOP: Two columns */
+@media (min-width: 768px) {
+
+    #name-search-section {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 20px;
+    }
+
+    #verify-code {
+        grid-column: 1 / -1;
+    }
+
+    .guest-main {
+        grid-template-columns: 2fr 3fr;
+        align-items: center;
+    }
+
+    rsvp-section.rsvp-details-active #rsvp-section {
+        padding: 0 10rem;
+        max-width: unset;
+    }
+
 }
