@@ -146,7 +146,7 @@ export default {
                         guest.first_name,
                         guest.last_name,
                         String(guest.dietary ?? "").trim() || null,
-                        Array.isArray(guest.allergens) && guest.allergens.length > 0 ? JSON.stringify(guest.allergens) : null
+                        Array.isArray(guest.allergens) && guest.allergens.length > 0 ? JSON.stringify([...guest.allergens].sort((a, b) => a.localeCompare(b))) : null
                 ));
             }
 
